@@ -1,0 +1,34 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="jc" x1="30" y1="30" x2="226" y2="226" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#172B4D"/>
+      <stop offset="1" stop-color="#EA7054"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="12" y="12" width="232" height="232" rx="58" fill="#172B4D"/>
+
+  <!-- connected learning/network mark -->
+  <path d="M72 126
+           C72 91 99 64 132 64
+           C165 64 192 91 192 126
+           C192 161 165 192 132 192
+           C99 192 72 161 72 126Z"
+        fill="none"
+        stroke="url(#jc)"
+        stroke-width="15"
+        stroke-linecap="round"/>
+
+  <circle cx="72" cy="126" r="18" fill="#EA7054"/>
+  <circle cx="132" cy="64" r="18" fill="#F4C7A8"/>
+  <circle cx="192" cy="126" r="18" fill="#EA7054"/>
+  <circle cx="132" cy="192" r="18" fill="#F4C7A8"/>
+
+  <path d="M72 126L132 64L192 126L132 192Z"
+        fill="none"
+        stroke="#F8F1E6"
+        stroke-width="6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        opacity=".9"/>
+</svg>

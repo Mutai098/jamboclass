@@ -1,4 +1,4 @@
-JamboClass Render PostgreSQL update
+﻿JamboClass Render PostgreSQL update
 
 This update changes JamboClass to use PostgreSQL whenever DATABASE_URL is present, while keeping SQLite for local development.
 
@@ -16,6 +16,7 @@ Render environment variables required:
 - MPESA_BYPASS = true   # development/testing only; no real M-Pesa charge
 
 Do NOT add the old Brevo SMTP variables. This build uses the Brevo HTTPS API.
-Do NOT deploy with a CampusLoop/SwahiliConnect DATABASE_URL. JamboClass must use its own Render PostgreSQL database.
+Do NOT deploy with a CampusLoop/JamboClass DATABASE_URL. JamboClass must use its own Render PostgreSQL database.
 
 The PostgreSQL schema is created automatically on first startup. No SQLite database is copied into PostgreSQL by this update.
+

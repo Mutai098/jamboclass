@@ -1,10 +1,10 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}JamboClass{% endblock %} | JamboClass</title>
-<link rel="icon" type="image/png" sizes="256x256" href="{{ url_for('static', filename='jamboclass-icon.png') }}">
-<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link rel="icon" type="image/png" sizes="256x256" href="{{ url_for('static', filename='jamboclass-logo.svg') }}">
+<link rel="shortcut icon" href="{{ url_for('static', filename='favicon.svg') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="{% if me and me.role == 'admin' %}admin-theme{% elif me and me.role == 'client' %}client-theme{% else %}member-theme{% endif %}">
@@ -38,6 +38,7 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer><div><strong>JamboClass</strong><span>Built to bring language learners and Kenyan tutors together.</span></div><small>© {{ now_year }} JamboClass · Be respectful. Learn together.</small></footer>
+<footer><div><strong>JamboClass</strong><span>Built to bring language learners and Kenyan tutors together.</span></div><small>Â© {{ now_year }} JamboClass Â· Be respectful. Learn together.</small></footer>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body></html>
+
