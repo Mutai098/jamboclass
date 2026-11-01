@@ -1,4 +1,4 @@
-import os, sqlite3, base64, json, secrets, re
+import os, base64, json, secrets, re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from email.message import EmailMessage
@@ -68,14 +68,11 @@ def pg_connect():
     return PGConnectionAdapter(psycopg.connect(os.environ["DATABASE_URL"], row_factory=hybrid_row_factory))
 
 
-def using_postgres():
-    return bool(os.environ.get("DATABASE_URL", "").strip())
-
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_DIR = os.path.join(APP_DIR, "static", "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
-DB_PATH = os.path.join(APP_DIR, "swahilibridge.db")
+
 # Kenya-only activation fee. Payment remains simulated in this demo build.
 ACTIVATION_FEE_KES = 500
 ENGLISH_SPEAKING_COUNTRIES = [
@@ -114,12 +111,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-hosting
 
 def db():
     if "db" not in g:
-        if using_postgres():
-            g.db = pg_connect()
-        else:
-            g.db = sqlite3.connect(DB_PATH)
-            g.db.row_factory = sqlite3.Row
-            g.db.execute("PRAGMA foreign_keys = ON")
+        g.db = pg_connect()
     return g.db
 
 @app.teardown_appcontext
@@ -162,9 +154,8 @@ def send_email(to_email, subject, body):
         return False, "Email service could not be reached. Check Render networking and Brevo configuration."
 
 def init_db():
-    if using_postgres():
-        conn = pg_connect()
-        conn.execute("""
+    conn = pg_connect()
+    conn.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS users (
           id SERIAL PRIMARY KEY, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL,
@@ -209,219 +200,6 @@ def init_db():
         );
         CREATE UNIQUE INDEX IF NOT EXISTS idx_users_referral_code ON users(referral_code) WHERE referral_code <> '';
         """)
-    else:
-            conn = sqlite3.connect(DB_PATH)
-            conn.execute("PRAGMA foreign_keys = ON")
-            conn.executescript("""
-            CREATE TABLE IF NOT EXISTS users (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL,
-              email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL,
-              full_name TEXT NOT NULL, phone TEXT DEFAULT '', country TEXT DEFAULT '',
-              bio TEXT DEFAULT '', hourly_rate REAL DEFAULT 0, is_active INTEGER DEFAULT 0,
-              is_approved INTEGER DEFAULT 0, payment_status TEXT DEFAULT 'unpaid',
-              mpesa_reference TEXT DEFAULT '', created_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS applications (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, tutor_id INTEGER NOT NULL,
-              client_id INTEGER NOT NULL, message TEXT DEFAULT '', status TEXT DEFAULT 'pending',
-              created_at TEXT NOT NULL, FOREIGN KEY(tutor_id) REFERENCES users(id),
-              FOREIGN KEY(client_id) REFERENCES users(id)
-            );
-            CREATE TABLE IF NOT EXISTS sessions (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, tutor_id INTEGER NOT NULL,
-              client_id INTEGER NOT NULL, application_id INTEGER,
-              status TEXT DEFAULT 'proposed', start_date TEXT, end_date TEXT,
-              agreed_hours REAL DEFAULT 0, amount_due REAL DEFAULT 0,
-              tutor_paid INTEGER DEFAULT 0, refund_amount REAL DEFAULT 0,
-              cancellation_reason TEXT DEFAULT '', created_at TEXT NOT NULL,
-              room_name TEXT DEFAULT '', actual_start TEXT DEFAULT '', actual_end TEXT DEFAULT '', tracked_minutes INTEGER DEFAULT 0,
-              session_code TEXT DEFAULT '', invitations_sent INTEGER DEFAULT 0, email_sent_at TEXT DEFAULT '',
-              tutor_last_seen TEXT DEFAULT '', client_last_seen TEXT DEFAULT '', room_started_at TEXT DEFAULT '',
-              FOREIGN KEY(tutor_id) REFERENCES users(id), FOREIGN KEY(client_id) REFERENCES users(id),
-              FOREIGN KEY(application_id) REFERENCES applications(id)
-            );
-            CREATE TABLE IF NOT EXISTS withdrawals (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, tutor_id INTEGER NOT NULL, amount REAL NOT NULL,
-              hours_claimed REAL NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'pending',
-              payment_details TEXT DEFAULT '', admin_note TEXT DEFAULT '', created_at TEXT NOT NULL, processed_at TEXT DEFAULT '',
-              FOREIGN KEY(tutor_id) REFERENCES users(id)
-            );
-            CREATE TABLE IF NOT EXISTS tutor_balance_adjustments (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, tutor_id INTEGER NOT NULL,
-              amount REAL NOT NULL, note TEXT DEFAULT '', admin_username TEXT DEFAULT '',
-              created_at TEXT NOT NULL, FOREIGN KEY(tutor_id) REFERENCES users(id)
-            );
-            CREATE TABLE IF NOT EXISTS lesson_earning_records (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, tutor_id INTEGER NOT NULL, client_id INTEGER NOT NULL,
-              lesson_date TEXT NOT NULL, duration_minutes INTEGER NOT NULL DEFAULT 0,
-              hours_taught REAL NOT NULL DEFAULT 0, hourly_rate REAL NOT NULL DEFAULT 0,
-              amount REAL NOT NULL DEFAULT 0, note TEXT DEFAULT '', created_by TEXT DEFAULT '',
-              created_at TEXT NOT NULL, updated_at TEXT DEFAULT '',
-              FOREIGN KEY(tutor_id) REFERENCES users(id), FOREIGN KEY(client_id) REFERENCES users(id)
-            );
-            CREATE TABLE IF NOT EXISTS password_resets (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, token_hash TEXT NOT NULL,
-              expires_at TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0,
-              FOREIGN KEY(user_id) REFERENCES users(id)
-            );
-            CREATE TABLE IF NOT EXISTS messages (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, sender_id INTEGER NOT NULL,
-              recipient_id INTEGER NOT NULL, session_id INTEGER, body TEXT NOT NULL,
-              created_at TEXT NOT NULL, FOREIGN KEY(sender_id) REFERENCES users(id),
-              FOREIGN KEY(recipient_id) REFERENCES users(id), FOREIGN KEY(session_id) REFERENCES sessions(id)
-            );
-            CREATE TABLE IF NOT EXISTS payments (
-              id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, amount REAL NOT NULL,
-              payment_type TEXT NOT NULL, status TEXT DEFAULT 'pending', reference TEXT DEFAULT '',
-              notes TEXT DEFAULT '', payment_method TEXT DEFAULT '', created_at TEXT NOT NULL,
-              currency TEXT DEFAULT 'KES', base_amount_kes REAL DEFAULT 500, exchange_rate REAL DEFAULT 1,
-              FOREIGN KEY(user_id) REFERENCES users(id)
-            );
-            """)
-            # Inbox upgrades: unread tracking is added without deleting existing messages.
-            message_cols = [row[1] for row in conn.execute("PRAGMA table_info(messages)").fetchall()]
-            if "read_at" not in message_cols:
-                conn.execute("ALTER TABLE messages ADD COLUMN read_at TEXT DEFAULT ''")
-            # Add managed client profile fields without removing existing accounts.
-            user_cols = [row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()]
-            extra_user_cols = {
-                "timezone": "TEXT DEFAULT 'Africa/Nairobi'", "learning_level": "TEXT DEFAULT ''",
-                "teaching_language": "TEXT DEFAULT 'English'", "lesson_format": "TEXT DEFAULT 'Online (Zoom/Google Meet)'",
-                "hours_per_day": "REAL DEFAULT 1", "days_per_week": "TEXT DEFAULT ''",
-                "preferred_schedule": "TEXT DEFAULT ''", "start_date": "TEXT DEFAULT ''",
-                "special_requirements": "TEXT DEFAULT ''", "profile_photo": "TEXT DEFAULT ''",
-                "admin_notes": "TEXT DEFAULT ''", "profile_confirmed": "INTEGER DEFAULT 0",
-                "profile_draft": "INTEGER DEFAULT 1", "referral_code": "TEXT DEFAULT ''",
-                "referred_by": "INTEGER", "promo_discount": "INTEGER NOT NULL DEFAULT 0"
-            }
-            for col, definition in extra_user_cols.items():
-                if col not in user_cols:
-                    conn.execute(f"ALTER TABLE users ADD COLUMN {col} {definition}")
-            conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_referral_code ON users(referral_code) WHERE referral_code != ''")
-            # Give existing accounts a shareable referral code without changing their login data.
-            existing_referrers = conn.execute("SELECT id,username,referral_code FROM users").fetchall()
-            for ref_user in existing_referrers:
-                if not ref_user[2]:
-                    stem = ''.join(ch for ch in (ref_user[1] or "MEMBER").upper() if ch.isalnum())[:6] or "MEMBER"
-                    code = f"{stem}-{secrets.token_hex(3).upper()}"
-                    while conn.execute("SELECT 1 FROM users WHERE referral_code=?", (code,)).fetchone():
-                        code = f"{stem}-{secrets.token_hex(3).upper()}"
-                    conn.execute("UPDATE users SET referral_code=? WHERE id=?", (code, ref_user[0]))
-            app_cols = [row[1] for row in conn.execute("PRAGMA table_info(applications)").fetchall()]
-            for col in ("experience", "approach", "availability"):
-                if col not in app_cols:
-                    conn.execute(f"ALTER TABLE applications ADD COLUMN {col} TEXT DEFAULT ''")
-            session_cols = [row[1] for row in conn.execute("PRAGMA table_info(sessions)").fetchall()]
-            for col, definition in {"room_name":"TEXT DEFAULT ''", "actual_start":"TEXT DEFAULT ''", "actual_end":"TEXT DEFAULT ''", "tracked_minutes":"INTEGER DEFAULT 0", "session_code":"TEXT DEFAULT ''", "invitations_sent":"INTEGER DEFAULT 0", "email_sent_at":"TEXT DEFAULT ''", "tutor_last_seen":"TEXT DEFAULT ''", "client_last_seen":"TEXT DEFAULT ''", "room_started_at":"TEXT DEFAULT ''"}.items():
-                if col not in session_cols: conn.execute(f"ALTER TABLE sessions ADD COLUMN {col} {definition}")
-            # Backward-compatible withdrawals migration. Older project databases may have
-            # a withdrawals table from an earlier release with fewer columns; add any
-            # fields used by the earnings page/admin workflow without deleting records.
-            withdrawal_cols = [row[1] for row in conn.execute("PRAGMA table_info(withdrawals)").fetchall()]
-            withdrawal_migrations = {
-                "tutor_id": "INTEGER",
-                "amount": "REAL NOT NULL DEFAULT 0",
-                "hours_claimed": "REAL NOT NULL DEFAULT 0",
-                "status": "TEXT NOT NULL DEFAULT 'pending'",
-                "payment_details": "TEXT DEFAULT ''",
-                "admin_note": "TEXT DEFAULT ''",
-                "created_at": "TEXT DEFAULT ''",
-                "processed_at": "TEXT DEFAULT ''",
-            }
-            for col, definition in withdrawal_migrations.items():
-                if col not in withdrawal_cols:
-                    conn.execute(f"ALTER TABLE withdrawals ADD COLUMN {col} {definition}")
-            # Withdrawal verification and currency estimate fields; safe for existing databases.
-            withdrawal_cols = [row[1] for row in conn.execute("PRAGMA table_info(withdrawals)").fetchall()]
-            for col, definition in {
-                "cashout_code_hash": "TEXT DEFAULT ''",
-                "cashout_code_expires": "TEXT DEFAULT ''",
-                "verified_at": "TEXT DEFAULT ''",
-                "kes_amount": "REAL DEFAULT 0",
-                "exchange_rate": "REAL DEFAULT 130",
-                "cooldown_until": "TEXT DEFAULT ''"
-            }.items():
-                if col not in withdrawal_cols:
-                    conn.execute(f"ALTER TABLE withdrawals ADD COLUMN {col} {definition}")
-            # Migrate common legacy amount field names into the canonical amount column.
-            legacy_amount_cols = [c for c in ("amount_usd", "requested_amount", "amount_requested") if c in withdrawal_cols]
-            if "amount" not in withdrawal_cols and legacy_amount_cols:
-                conn.execute(f"UPDATE withdrawals SET amount=COALESCE({legacy_amount_cols[0]},0)")
-            # A few early builds used payout_phone instead of payment_details.
-            if "payout_phone" in withdrawal_cols:
-                conn.execute("UPDATE withdrawals SET payment_details=COALESCE(NULLIF(payment_details,''),payout_phone,'')")
-            # Ensure the balance-credit table exists even when upgrading an older DB.
-            conn.execute("CREATE TABLE IF NOT EXISTS tutor_balance_adjustments (id INTEGER PRIMARY KEY AUTOINCREMENT, tutor_id INTEGER NOT NULL, amount REAL NOT NULL, note TEXT DEFAULT '', admin_username TEXT DEFAULT '', created_at TEXT DEFAULT '', FOREIGN KEY(tutor_id) REFERENCES users(id))")
-            # Login security metadata; added without deleting existing accounts.
-            user_cols = [row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()]
-            for col, definition in {"last_login_signature": "TEXT DEFAULT ''", "last_login_at": "TEXT DEFAULT ''"}.items():
-                if col not in user_cols: conn.execute(f"ALTER TABLE users ADD COLUMN {col} {definition}")
-            # Backward-compatible migration for databases created by an earlier version.
-            payment_cols = [row[1] for row in conn.execute("PRAGMA table_info(payments)").fetchall()]
-            if "payment_method" not in payment_cols:
-                conn.execute("ALTER TABLE payments ADD COLUMN payment_method TEXT DEFAULT ''")
-            if "currency" not in payment_cols:
-                conn.execute("ALTER TABLE payments ADD COLUMN currency TEXT DEFAULT 'KES'")
-            if "base_amount_kes" not in payment_cols:
-                conn.execute("ALTER TABLE payments ADD COLUMN base_amount_kes REAL DEFAULT 500")
-            if "exchange_rate" not in payment_cols:
-                conn.execute("ALTER TABLE payments ADD COLUMN exchange_rate REAL DEFAULT 1")
-            if "mpesa_transaction_code" not in payment_cols:
-                conn.execute("ALTER TABLE payments ADD COLUMN mpesa_transaction_code TEXT DEFAULT ''")
-            # Kenya-only migration: existing member profiles and demo activation records
-            # are normalized to Kenya/KES without deleting accounts or payment history.
-            conn.execute("UPDATE users SET country='Kenya' WHERE country IS NULL OR country=''")
-            conn.execute("UPDATE payments SET amount=COALESCE(base_amount_kes,500), currency='KES', exchange_rate=1 WHERE currency IS NULL OR currency!='KES'")
-            # Admin recovery settings are added without deleting existing accounts.
-            user_cols = [row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()]
-            for col, definition in {"admin_security_question": "TEXT DEFAULT ''", "admin_security_answer_hash": "TEXT DEFAULT ''"}.items():
-                if col not in user_cols:
-                    conn.execute(f"ALTER TABLE users ADD COLUMN {col} {definition}")
-            conn.execute("CREATE TABLE IF NOT EXISTS app_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)")
-
-    # Optional one-time recovery: set ADMIN_RESET_ON_START=true in .env.
-    # The database marker ensures this only runs once, even if the flag remains set.
-    reset_flag = os.environ.get("ADMIN_RESET_ON_START", "false").strip().lower() == "true"
-    reset_done = conn.execute("SELECT setting_value FROM app_settings WHERE setting_key='admin_password_reset_done'").fetchone()
-    configured_admin_password = os.environ.get("ADMIN_PASSWORD", "").strip()
-    if reset_flag and not reset_done and configured_admin_password and not configured_admin_password.startswith("replace-with-"):
-        existing_admin = conn.execute("SELECT id FROM users WHERE role='admin' ORDER BY id LIMIT 1").fetchone()
-        if existing_admin:
-            conn.execute("UPDATE users SET username='admin', email=CASE WHEN email LIKE '%@jamboclass.local' THEN 'admin@jamboclass.local' ELSE email END, password_hash=? WHERE id=?",
-                          (generate_password_hash(configured_admin_password), existing_admin[0]))
-        conn.execute("INSERT INTO app_settings(setting_key,setting_value) VALUES('admin_password_reset_done','yes') ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value")
-
-    # Create the admin on first run, or synchronize its password from Render.
-    # This updates only the existing admin password hash; it does not delete users or payments.
-    row = conn.execute("SELECT id FROM users WHERE role='admin' LIMIT 1").fetchone()
-    admin_password = os.environ.get("ADMIN_PASSWORD")
-
-    if not row:
-        if not admin_password:
-            conn.close()
-            raise RuntimeError("ADMIN_PASSWORD must be configured before creating the admin account.")
-        conn.execute(
-            """INSERT INTO users
-               (username, email, password_hash, role, full_name,
-                is_approved, payment_status, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                "admin",
-                "admin@jamboclass.local",
-                generate_password_hash(admin_password),
-                "admin",
-                "Site Administrator",
-                1,
-                "paid",
-                datetime.now().isoformat(timespec="minutes"),
-            ),
-        )
-    elif admin_password:
-        conn.execute(
-            "UPDATE users SET password_hash=? WHERE id=?",
-            (generate_password_hash(admin_password), row[0]),
-        )
-
     conn.commit()
     conn.close()
 
@@ -591,7 +369,7 @@ def initiate_mpesa_stk(phone, amount, account_reference):
 @app.route("/")
 def home():
     tutors = db().execute("""SELECT id,username,full_name,country,bio,hourly_rate FROM users
-      WHERE role='client' AND is_approved=1 AND is_active=1 AND profile_confirmed=1 AND profile_draft=0 ORDER BY full_name""").fetchall()
+      WHERE role='tutor' AND is_approved=1 AND is_active=1 AND profile_confirmed=1 AND profile_draft=0 ORDER BY full_name""").fetchall()
     return render_template("home.html", tutors=tutors)
 
 @app.route("/register", methods=["GET","POST"])
