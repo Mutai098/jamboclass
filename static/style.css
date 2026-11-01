@@ -122,3 +122,36 @@ body.payment-locked{background:radial-gradient(circle at 12% 12%,#f8ddd5 0,trans
 .activation-form-card .eyebrow{color:#315a8a}
 
 @media(max-width:760px){.topbar{height:auto;min-height:76px;padding-top:12px;padding-bottom:12px;gap:12px}.topbar nav{gap:10px;flex-wrap:wrap;justify-content:flex-end}.topbar nav a{font-size:12px}.hero{padding-top:48px}.hero-art{min-height:340px}}
+/* =========================================================
+   JamboClass brand logo
+   ========================================================= */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 48px;
+  height: 48px;
+  display: block;
+  flex: 0 0 48px;
+  object-fit: contain;
+}
+
+.brand > span {
+  line-height: 1.05;
+}
+
+.brand > span > small {
+  display: block;
+}
+
+@media (max-width: 700px) {
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+}
