@@ -15,7 +15,7 @@
 <div class="wrap">
   <section class="intro">
     <div class="brand"><img class="mark" src="{{ url_for('static', filename='jamboclass-logo.svg') }}" alt="JamboClass"><span>JamboClass<small>Administrator control room</small></span></div>
-    <span class="eyebrow">Restricted access Â· Admin only</span>
+    <span class="eyebrow">Restricted access &middot; Admin only</span>
     <h1>Manage the connection.</h1>
     <p>Coordinate clients and tutors, review payment records, manage applications, and control profile visibility from the private operations area.</p>
     <span class="badge">PRIVATE ADMINISTRATION PORTAL</span>
@@ -26,12 +26,12 @@
     <form method="post" action="{{ url_for('admin_login') }}">
       <label for="identity">Admin username or email</label><input id="identity" name="identity" required autocomplete="username" autofocus>
       <label for="password">Password</label><input id="password" type="password" name="password" required autocomplete="current-password">
-      <button class="btn" type="submit">Enter control room â†’</button>
+      <button class="btn" type="submit">Enter control room &#8594;’</button>
     </form>
     <p style="margin-top:14px;font-size:13px"><a style="color:var(--gold2)" href="{{ url_for('admin_forgot_password') }}">Forgot administrator password?</a></p>
     <p style="margin-top:10px;font-size:13px"><a style="color:var(--gold2)" href="{{ url_for('admin_activate') }}">Activate / reset administrator access</a></p>
     <p class="security">For security, this portal is separate from the member login. Keep your administrator password private and change the default password before hosting publicly.</p>
   </section>
-</div><div class="footer">JamboClass Â· Authorized administrators only</div>
+</div><div class="footer">JamboClass &middot; Authorized administrators only</div>
 </body></html>
 
