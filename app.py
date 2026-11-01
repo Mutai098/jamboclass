@@ -32,9 +32,14 @@ class HybridRow(dict):
 
 
 def hybrid_row_factory(cursor):
+    if cursor.description is None:
+        return None
+
     columns = [col.name for col in cursor.description]
+
     def make_row(values):
         return HybridRow(columns, values)
+
     return make_row
 
 
@@ -2143,3 +2148,4 @@ def health():
 init_db()
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
+
