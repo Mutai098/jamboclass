@@ -425,9 +425,6 @@ def init_db():
     conn.commit()
     conn.close()
 
-    conn.commit()
-    conn.close()
-
 def current_user():
     """Return a member account. Admin authentication uses its own session key."""
     uid = session.get("user_id")
@@ -2148,4 +2145,5 @@ def health():
 init_db()
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
+
 
