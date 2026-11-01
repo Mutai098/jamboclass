@@ -1,0 +1,15 @@
+JAMBOCLASS TUITION ROOM WORKFLOW
+
+1. Admin reviews a tutor application and chooses Accept/Allocate.
+2. The system creates one shared 10-digit access code and a private Jitsi room name.
+3. The system emails the tutor and client with the client name, client country, tutor name, and the same code.
+4. The video-room entry button stays hidden until BOTH invitation emails have sent successfully. If sending fails, check .env/Brevo and click “Retry invitation emails” in the admin Sessions section.
+5. In Tuition Sessions, each participant opens the room page, enters the 10-digit code, reviews the displayed client/tutor names and country, and explicitly accepts before the video iframe appears. They can cancel if details do not match.
+6. The admin-only “Live lesson monitor” shows recent tutor/client presence and which person appears to be waiting. It refreshes every 15 seconds; presence expires after 45 seconds without a browser heartbeat.
+7. The room timer accumulates approximate minutes while both participants have recent presence. If one disconnects, the timer pauses after the presence timeout; they can return to Tuition Sessions and re-enter with the same code to resume.
+
+IMPORTANT
+- Configure valid Brevo SMTP values in .env. Never share the SMTP key.
+- Email sending must succeed for both recipients before room access is unlocked.
+- The video room uses Jitsi Meet. Presence and elapsed time are approximate browser signals, not proof of identity, actual attention, or attendance. For production use, consider a private authenticated video provider and server-side attendance controls.
+- Keep your existing swahilibridge.db and .env when updating the project. The app adds new database columns without deleting existing account records.

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Tuition session room{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Private tuition session</span><h1>Video lesson room</h1><p>Only the allocated tutor and client can access this room. Both use the same 10-digit code from their allocation email.</p></div>
+<div class="panel" style="padding:22px;margin-bottom:18px">
+  <h2>Confirm the correct lesson</h2>
+  <div class="content-grid" style="margin-top:12px">
+    <div><small class="muted">Client</small><h3 style="margin:4px 0">{{ lesson.client_name }}</h3><p>{{ lesson.client_country or 'Country not specified' }} · @{{ lesson.client_username }}</p></div>
+    <div><small class="muted">Allocated tutor</small><h3 style="margin:4px 0">{{ lesson.tutor_name }}</h3><p>Country: {{ lesson.tutor_country or 'Not specified' }} · @{{ lesson.tutor_username }}</p></div>
+  </div>
+  {% if not verified %}
+    <p>Enter the 10-digit code from your allocation email. The code is shared by the tutor and client.</p>
+    <form method="post" class="form-grid"><input type="hidden" name="action" value="verify"><label class="full">10-digit lesson code<input name="code" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required autocomplete="one-time-code" placeholder="0000000000"></label><div><button class="btn btn-primary">Verify code & review details →</button></div></form>
+  {% elif not joined %}
+    <div class="notice" style="margin:16px 0"><b>Before joining:</b> Check that the client and tutor names above match your email and your arrangement. If anything is wrong, cancel and contact the JamboClass admin. The video will not open until you accept these details.</div>
+    <form method="post" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" name="action" value="accept_room">Details correct — accept & enter video →</button><button class="btn btn-quiet" name="action" value="cancel" formnovalidate>Cancel — wrong person/details</button></form>
+  {% else %}
+    <div class="notice" style="margin:14px 0"><b>Your room status:</b> You are in the lesson room. Tutor: <span id="tutor-presence">{{ 'Present' if tutor_present else 'Waiting / reconnecting' }}</span> · Client: <span id="client-presence">{{ 'Present' if client_present else 'Waiting / reconnecting' }}</span>.<br><span id="waiting-note">{% if tutor_present and client_present %}Both participants appear to be connected.{% elif tutor_present %}Tutor is in the room; waiting for the client.{% elif client_present %}Client is in the room; waiting for the tutor.{% else %}Waiting for the other participant to join.{% endif %}</span></div>
+    <p><b>Lesson access code:</b> <span style="font-size:1.2rem;letter-spacing:3px">{{ lesson.session_code }}</span> · <b>Recorded time:</b> <span id="elapsed">{{ '%.2f'|format(lesson.tracked_minutes/60) }}</span> hours</p>
+    <iframe id="lesson-video" src="{{ room_url }}" allow="camera; microphone; fullscreen; display-capture; autoplay" style="width:100%;height:70vh;min-height:440px;border:0;border-radius:16px;background:#111" title="JamboClass private lesson room"></iframe>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn btn-quiet" id="leave-room">Leave room temporarily</button><a class="btn btn-quiet" href="{{ url_for('tutor_dashboard' if current_role=='tutor' else 'client_dashboard') }}">Back to Tuition Sessions</a></div>
+    <p class="muted" style="margin-top:12px">If you disconnect or close this page, the session remains available. Return to Tuition Sessions, enter the same code, review the details and accept again to rejoin. Presence is approximate and expires after 45 seconds without a heartbeat; it cannot prove attendance.</p>
+    <script>
+    const heartbeatUrl={{ url_for('session_heartbeat',session_id=lesson.id)|tojson }};
+    const leaveUrl={{ url_for('session_leave',session_id=lesson.id)|tojson }};
+    async function ping(){try{const r=await fetch(heartbeatUrl,{method:'POST',headers:{'X-Requested-With':'fetch'}});if(!r.ok)return;const d=await r.json();if(d.ok){document.getElementById('tutor-presence').textContent=d.tutor_present?'Present':'Waiting / reconnecting';document.getElementById('client-presence').textContent=d.client_present?'Present':'Waiting / reconnecting';document.getElementById('waiting-note').textContent=d.both_present?'Both participants appear to be connected.':(d.tutor_present?'Tutor is in the room; waiting for the client.':(d.client_present?'Client is in the room; waiting for the tutor.':'Waiting for the other participant to join.'));document.getElementById('elapsed').textContent=(d.tracked_minutes/60).toFixed(2);}}catch(e){}}
+    ping();const timer=setInterval(ping,15000);
+    document.getElementById('leave-room').addEventListener('click',async()=>{try{await fetch(leaveUrl,{method:'POST'});}finally{clearInterval(timer);location.href={{ url_for('tutor_dashboard' if current_role=='tutor' else 'client_dashboard')|tojson }};}});
+    </script>
+  {% endif %}
+</div>
+{% if not joined %}<p class="muted">The video link is intentionally hidden until the email invitations have been sent, the code is verified, and the participant confirms the displayed details.</p>{% endif %}
+{% endblock %}

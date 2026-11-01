@@ -1,0 +1,19 @@
+JamboClass — Automatic Activation (Option A)
+
+INSTALLATION
+1. Stop the running Flask app (Ctrl+C in PowerShell).
+2. Back up your current JamboClass folder, especially .env and swahilibridge.db.
+3. Extract this ZIP. It contains the full project folder named JamboClass.
+4. IMPORTANT: This ZIP includes a snapshot of the uploaded .env and swahilibridge.db. To preserve your latest local settings and user data, copy your CURRENT .env and swahilibridge.db into the extracted JamboClass folder, replacing those two files, before running it. Never share your .env.
+5. In PowerShell: cd C:\xampp\htdocs\JamboClass ; python app.py
+
+BEHAVIOR
+- A verified successful Daraja callback records payment and unlocks the account.
+- Polling does not mark a pending payment failed solely because 3 minutes passed; delayed callbacks can still be processed.
+- Failed/cancelled requests can be retried. If money was deducted but no confirmation appears, do not pay again until investigated.
+- Pasted SMS text is not trusted as proof on its own; receipt review remains the fallback.
+
+CALLBACK REQUIREMENT
+Your Daraja callback URL must be publicly reachable over HTTPS and point to /payments/mpesa/callback. Configure the correct matching sandbox or production credentials, shortcode, passkey, and callback URL. Localhost alone is not reachable by Safaricom. Do not make another paid test until the previous deduction and environment are checked.
+
+This ZIP updates app.py and templates/activation_payment.html from the supplied automatic-activation patch and preserves the rest of the uploaded project.

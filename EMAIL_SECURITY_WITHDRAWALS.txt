@@ -1,0 +1,12 @@
+JamboClass email/security/withdrawal update
+
+- Admin > Email tutors: select specific tutors, enter subject/body, send separate messages.
+- Welcome email after account registration (requires Brevo configured).
+- New-sign-in security email when the browser/IP fingerprint differs from the last login, including a one-hour password reset link.
+- Forgot-password form and one-use, one-hour reset links.
+- Withdrawal requests only Friday 2:00 PM to before 10:00 PM Africa/Nairobi time.
+- Withdrawals use the phone number saved on the tutor account; admin pays manually and then marks the request paid to send a confirmation email.
+
+The new-sign-in check uses browser and IP information as a heuristic. It cannot reliably determine a person's exact physical location, and VPN/mobile IP changes can trigger an alert. The app never stores the raw reset token in the database, only its SHA-256 hash.
+
+See BREVO_AND_LESSONS_SETUP.txt for configuration steps. Never put SMTP secrets in source code or share your completed .env file.

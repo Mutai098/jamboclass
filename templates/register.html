@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Create account{% endblock %}
+{% block content %}<section class="auth-wrap"><div class="auth-side"><span class="eyebrow">Karibu · Welcome</span><h1>Your next chapter starts with hello.</h1><p>Join JamboClass to coordinate lessons, connect with Kenyan learners and build language confidence.</p><div class="auth-stat"><b>Simple registration</b><span>Just the essentials to get started.</span></div></div>
+<div class="form-card"><span class="eyebrow">Join the community</span><h2>Create an account</h2><p class="muted">Choose the account type that fits you.</p>
+<form method="post" class="form-grid">
+<input type="hidden" name="country" value="Kenya"><div class="full notice"><b>Kenya only:</b> JamboClass is currently available to members in Kenya.</div>
+<label>Full name<input name="full_name" required maxlength="100" autocomplete="name"></label>
+<label>Username<input name="username" required minlength="3" maxlength="40" autocomplete="username"></label>
+<label>Email address<input type="email" name="email" required autocomplete="email"></label>
+<label>Phone number <span class="optional">optional</span><input name="phone" autocomplete="tel"></label>
+
+<label class="full">Short introduction <span class="optional">optional</span><textarea name="bio" rows="3" placeholder="Tell members a little about yourself"></textarea></label>
+<label class="full">Password<input type="password" name="password" required minlength="8" autocomplete="new-password"><small>Use at least 8 characters.</small></label>
+<button class="btn btn-primary full" type="submit">Create account →</button>
+</form><p class="form-foot">Already registered? <a href="{{ url_for('login') }}">Log in</a></p></div></section>{% endblock %}

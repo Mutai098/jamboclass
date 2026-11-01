@@ -1,0 +1,47 @@
+JAMBOCLASS — EMAIL, EARNINGS, WITHDRAWALS & LESSON ROOMS
+
+BREVO SMTP SETUP
+1. In Brevo, open SMTP & API and copy the SMTP login and SMTP key (the SMTP key is not necessarily your normal Brevo account password/API key).
+2. Copy .env.example to a new file named .env in this same JamboClass folder.
+3. Fill BREVO_SMTP_LOGIN, BREVO_SMTP_KEY, BREVO_SENDER_EMAIL and BREVO_SENDER_NAME. The sender email must be verified/authorized in Brevo. Keep .env private; do not upload or share it.
+4. Install updated requirements in your activated virtual environment: pip install -r requirements.txt
+5. Restart Flask. SMTP test can be done by using the admin's “Email teaching success” button on a tutor row, or by marking a withdrawal as paid.
+6. If an email fails, check the Flask terminal and Brevo transactional email logs. The site shows a warning instead of pretending the email sent.
+
+FEATURES ADDED
+- Admin-only “Email teaching success” button on tutor member rows.
+- Tutor earnings/withdrawals page linked from My Profile.
+- Withdrawal requests stored in SQLite with amount, hours claimed, payment details and status. Admin reviews and manually sends the actual payment, then marks it paid to email the tutor.
+- On client acceptance, a unique lesson room is created and invitation emails are attempted for tutor and client.
+- A lesson-room page embedded in the site using Jitsi Meet; Start/End controls record an approximate duration. Room links appear in the inbox for assigned sessions.
+
+IMPORTANT LIMITATIONS / SAFETY
+- Jitsi is a third-party video service embedded in JamboClass; it is not a self-hosted video server. For production privacy and reliable recording, deploy a managed/self-hosted Jitsi service or another provider with proper authentication.
+- The timer measures elapsed time between the Start and End buttons, not verified two-person attendance. Either participant may be able to start/end the timer; admin should check records before paying tutors. Browser time is not proof of attendance.
+- Earnings are currently based on the amount_due of completed sessions, and completed-session time is shown separately. Admin should set agreed amount/hours correctly and verify hours before paying. This is a first-stage tracking system, not an automatic payout integration.
+- The app uses SQLite. Back up swahilibridge.db before installing. The database schema migrates by adding columns/tables; it does not intentionally delete existing records.
+
+EMAIL FEATURES ADDED IN THIS BUILD
+----------------------------------
+1. Admin dashboard has an "Email tutors" link. Select one or more registered tutors, write a subject and message, and send. The app sends separate normal emails to the selected tutors using Brevo SMTP.
+2. Account creation sends a welcome email when Brevo is configured.
+3. On sign-in, the app compares a privacy-minimized fingerprint based on browser User-Agent and IP address with the previous sign-in. If it changes, it emails a security alert and a one-hour password-reset link. This is a heuristic, not guaranteed location/device identification; mobile networks and VPNs can cause alerts.
+4. Login has a "Reset it by email" link. Reset links expire after one hour and are one-use.
+5. Tutor withdrawal requests are accepted only on Fridays from 2:00 PM to before 10:00 PM East Africa Time. The tutor's registered phone number is used as the payout destination. The administrator must send the money manually, then mark the request paid; the app emails a confirmation. The website does not send the funds itself.
+
+BREVO CONFIGURATION
+-------------------
+1. In the project folder, copy `.env.example` to a file named exactly `.env` (not `.env.txt`).
+2. Open `.env` in VS Code and replace the example values:
+   BREVO_SMTP_HOST=smtp-relay.brevo.com
+   BREVO_SMTP_PORT=587
+   BREVO_SMTP_LOGIN=YOUR_BREVO_SMTP_LOGIN
+   BREVO_SMTP_KEY=YOUR_BREVO_SMTP_KEY
+   BREVO_SENDER_EMAIL=YOUR_VERIFIED_SENDER_EMAIL
+   BREVO_SENDER_NAME=JamboClass
+3. Use the SMTP login and SMTP key shown in Brevo's SMTP settings. Do not use the Brevo API key or account password. The sender address must be verified in Brevo.
+4. Save `.env`, stop Flask with Ctrl+C, then restart `python app.py` so the environment values are loaded.
+5. Never share or upload your completed `.env` file. If credentials have been exposed, rotate the SMTP key in Brevo.
+6. Send a test message from Admin > Email tutors. If it fails, confirm the sender is verified, the SMTP key is current, and port 587 is allowed. Check the terminal for the error log.
+
+Existing database data is preserved; new security/reset tables and columns are added by the normal database initialization migration.

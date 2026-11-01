@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrator sign-in | JamboClass</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--line:#303b52;--gold:#f0b94c;--gold2:#ffda87;--text:#f3f5fb;--muted:#b8c1d2;--red:#ffb0a9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 15%,#202b40 0,transparent 36%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;display:grid;place-items:center;padding:24px}
+.wrap{width:min(100%,980px);display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:center}.brand{display:flex;gap:14px;align-items:center;font-size:20px;font-weight:800;letter-spacing:-.04em}.mark{display:grid;place-items:center;width:48px;height:48px;background:var(--gold);color:#111827;border-radius:15px;font-size:26px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.02em;margin-top:4px}.eyebrow{color:var(--gold2);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-top:42px;display:block}.intro h1{font-size:clamp(38px,5vw,58px);letter-spacing:-.055em;line-height:1.02;margin:15px 0}.intro p{max-width:440px;color:var(--muted);line-height:1.75}.badge{display:inline-block;margin-top:22px;padding:10px 13px;border:1px solid #65502a;border-radius:8px;color:var(--gold2);font-size:10px;letter-spacing:.12em;font-weight:800}
+.card{background:rgba(21,31,49,.96);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:18px;padding:30px;box-shadow:0 25px 70px #0005}.card h2{margin:0 0 8px;font-size:25px}.muted{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 24px}.flash-stack{margin-bottom:16px}.flash{border-radius:8px;padding:11px 13px;font-size:12px;background:#3d3021;color:#ffe0a1;margin:7px 0}.flash.error{background:#482b35;color:var(--red)}.flash.success{background:#1c443d;color:#9ce7c7}label{display:block;font-size:12px;font-weight:700;margin:15px 0 7px}input{width:100%;padding:13px 14px;background:#0e1727;border:1px solid #3a4660;border-radius:9px;color:var(--text);font-size:14px;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f0b94c22}.btn{width:100%;margin-top:22px;padding:13px 16px;background:var(--gold);color:#111827;border:0;border-radius:9px;font-weight:900;cursor:pointer;font-size:13px}.btn:hover{background:var(--gold2)}.security{font-size:10px;color:var(--muted);line-height:1.6;margin:17px 0 0}.footer{position:fixed;bottom:15px;left:20px;right:20px;text-align:center;color:#8490a5;font-size:10px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;gap:25px;max-width:460px}.intro .eyebrow{margin-top:28px}.intro h1{font-size:38px}.card{padding:24px}.footer{position:static;margin-top:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="intro">
+    <div class="brand"><span class="mark">J</span><span>JamboClass<small>Administrator control room</small></span></div>
+    <span class="eyebrow">Restricted access · Admin only</span>
+    <h1>Manage the connection.</h1>
+    <p>Coordinate clients and tutors, review payment records, manage applications, and control profile visibility from the private operations area.</p>
+    <span class="badge">PRIVATE ADMINISTRATION PORTAL</span>
+  </section>
+  <section class="card">
+    <h2>Administrator sign-in</h2><p class="muted">Use the administrator account. Member accounts cannot sign in here.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    <form method="post" action="{{ url_for('admin_login') }}">
+      <label for="identity">Admin username or email</label><input id="identity" name="identity" required autocomplete="username" autofocus>
+      <label for="password">Password</label><input id="password" type="password" name="password" required autocomplete="current-password">
+      <button class="btn" type="submit">Enter control room →</button>
+    </form>
+    <p style="margin-top:14px;font-size:13px"><a style="color:var(--gold2)" href="{{ url_for('admin_forgot_password') }}">Forgot administrator password?</a></p>
+    <p style="margin-top:10px;font-size:13px"><a style="color:var(--gold2)" href="{{ url_for('admin_activate') }}">Activate / reset administrator access</a></p>
+    <p class="security">For security, this portal is separate from the member login. Keep your administrator password private and change the default password before hosting publicly.</p>
+  </section>
+</div><div class="footer">JamboClass · Authorized administrators only</div>
+</body></html>

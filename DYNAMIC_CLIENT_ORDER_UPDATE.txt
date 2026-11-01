@@ -1,0 +1,3 @@
+Dynamic available-client ordering
+
+The tutor marketplace now randomizes the order of active client profiles each time the available-client page is requested. Refreshing the page can show clients in a different order, so the same profile is not permanently pinned at the top. Only clients meeting the existing active/approved/confirmed/not-draft conditions are included. Existing applications remain associated with the same tutor and client.

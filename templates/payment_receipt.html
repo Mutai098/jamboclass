@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Submit M-Pesa receipt{% endblock %}
+{% block content %}
+<section class="panel" style="max-width:760px;margin:28px auto;padding:24px">
+  <span class="eyebrow">PAYMENT RECEIPT</span>
+  <h1>Submit your M-Pesa confirmation SMS</h1>
+  <p>Paste the full M-Pesa confirmation message you received after paying. JamboClass extracts the 10-character transaction code (for example, <code>UJS6ABL3J4</code>) and saves it for verification if automatic callback confirmation did not arrive.</p>
+  <form method="post" class="form-grid single">
+    <label>Full M-Pesa confirmation message<textarea name="receipt_text" rows="5" required maxlength="3000" placeholder="e.g. UJS6ABL3J4 Confirmed. Ksh50.00 sent to ..."></textarea></label>
+    <button class="btn btn-primary" type="submit">Extract and save transaction code</button>
+  </form>
+  {% if latest_payment %}
+  <div class="notice" style="margin-top:16px">
+    <strong>Latest recorded payment:</strong> {{ latest_payment.status|title }}<br>
+    <strong>M-Pesa transaction code:</strong> {{ latest_payment.mpesa_transaction_code or 'Not submitted' }}
+    {% if latest_payment.created_at %}<small> · {{ latest_payment.created_at }}</small>{% endif %}
+  </div>
+  {% endif %}
+  <p class="tiny-note">A submitted SMS is not independently trusted as proof of payment. If Safaricom's callback already confirmed this code for your account, your access will remain unlocked; otherwise the payment is queued for administrator verification.</p>
+  <a href="{{ url_for('activation_payment') }}">← Back to activation payment</a>
+</section>
+{% endblock %}

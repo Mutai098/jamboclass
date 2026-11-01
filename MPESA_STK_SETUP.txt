@@ -1,0 +1,23 @@
+JAMBOCLASS - SAFARICOM M-PESA STK PUSH SETUP
+
+The activation page now requests a real Daraja STK Push. It never marks a payment paid just because the STK request was accepted. Only a successful, validated Safaricom callback changes the payment record to paid and unlocks the member.
+
+1. Create/sign in to your Safaricom Daraja developer account and create an app with the required Lipa Na M-Pesa Online/STK Push product.
+2. Start with sandbox credentials and test shortcode/passkey. Production requires Safaricom approval and your production shortcode/passkey.
+3. Deploy JamboClass somewhere reachable over the public internet with HTTPS. A localhost URL cannot receive Safaricom callbacks.
+4. Add the following values to your existing local .env file (never publish or send this file):
+
+MPESA_ENV=sandbox
+MPESA_CONSUMER_KEY=your_daraja_consumer_key
+MPESA_CONSUMER_SECRET=your_daraja_consumer_secret
+MPESA_SHORTCODE=your_test_or_approved_shortcode
+MPESA_PASSKEY=your_daraja_lipa_na_mpesa_passkey
+MPESA_CALLBACK_URL=https://your-domain.example/payments/mpesa/callback
+
+5. Restart Flask after editing .env. Use the matching sandbox or production credentials and API environment. Do not use production keys until Safaricom has approved the account and you have completed test transactions.
+6. Make a small test activation. The payment should first appear as pending. Approve the prompt on the phone. The payment table should change to paid only after a successful callback. Cancelled/failed prompts should become failed and should not unlock the account.
+7. Check that the public callback URL is reachable from outside your network and that your hosting platform forwards POST requests to /payments/mpesa/callback.
+
+Current scope: this implements Safaricom M-Pesa STK Push for Kenya. Airtel Money is not integrated by this route yet; do not present Airtel as an active automated option until a separate provider integration is configured.
+
+Security: keep .env out of ZIP files, source control, screenshots, and chat. Do not manually change a pending payment to paid unless you independently verify the provider transaction and receipt.

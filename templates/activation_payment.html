@@ -1,0 +1,96 @@
+{% extends "base.html" %}{% block title %}Browse access activation{% endblock %}
+{% block content %}
+<section class="activation-shell">
+  <div class="activation-banner"><span class="activation-kicker">JAMBOCLASS · BROWSE ACCESS</span><span class="activation-lock">🔒</span><h1>Unlock available learners</h1><p>You can register, sign in, and use your dashboard for free. A one-time activation payment is required when you choose to browse available learners.</p><div class="activation-price"><span>Activation fee</span><strong>KSh {{ "{:,.0f}".format(fee.amount) }}</strong><small>{% if promo_valid %}Valid promo code applied · 40% discount{% else %}Standard fee · KSh {{ '{:,.0f}'.format(fee.base_amount_kes) }}{% endif %}</small></div></div>
+  <div class="activation-content">
+    <div class="activation-info"><h2>Pay with M-Pesa</h2><p>Enter the phone number that should receive the M-Pesa payment prompt. Tap Send STK Push, then enter your M-Pesa PIN on your phone. JamboClass will unlock browsing only after Safaricom confirms the payment through the secure callback.</p><div class="activation-steps"><div><b>1</b><span><strong>Check a promo code (optional)</strong><small>Valid codes reduce the fee by 40%.</small></span></div><div><b>2</b><span><strong>Enter your M-Pesa number</strong><small>Use a Kenyan number such as 0712345678 or 254712345678.</small></span></div><div><b>3</b><span><strong>Approve the prompt</strong><small>Enter your M-Pesa PIN. Access changes only after payment confirmation.</small></span></div></div></div>
+    <div class="form-card activation-form-card"><span class="eyebrow">ACTIVATION PAYMENT</span><h2>Confirm your details</h2><p class="muted">Account: <strong>{{ user.full_name }}</strong><br>Enter a referral code if someone shared one with you.</p>
+      <form method="post" class="form-grid single" id="activation-form">
+        <label>Promo code <span class="optional">optional</span><div class="promo-entry"><input name="promo_code" id="promo-code" maxlength="32" autocomplete="off" placeholder="Enter referral code" value="{{ promo_code or '' }}"><button class="btn btn-quiet promo-use" type="submit" name="action" value="check_promo" formnovalidate>Use</button></div>{% if promo_message %}<small class="promo-result {% if promo_valid %}valid{% else %}invalid{% endif %}">{{ promo_message }}</small>{% else %}<small>Tap Use to check the code against registered referral codes. A valid code gives 40% off.</small>{% endif %}</label>
+        <label>Payment method<select name="payment_method" required><option value="Safaricom M-Pesa" selected>Safaricom M-Pesa · STK Push</option></select></label>
+        <label>Phone number for STK Push<input name="phone" type="tel" required autocomplete="tel" placeholder="e.g. 0712 345 678" value="{{ user.phone or '' }}"><small>The phone must be registered for M-Pesa and able to receive the prompt.</small></label>
+        <button class="btn btn-primary full activation-pay-btn" type="submit" name="action" value="send_stk">Send STK Push · KSh {{ "{:,.0f}".format(fee.amount) }}</button>
+      </form>
+      <p class="tiny-note">Already paid by another M-Pesa method? <a href="{{ url_for('submit_payment_receipt') }}">Submit your M-Pesa confirmation SMS for admin review</a>. The transaction code will be extracted and stored; submitting a receipt does not automatically activate your account.</p>
+      <div id="activation-payment-status" class="notice full" style="margin-top:16px;display:none" role="status" aria-live="polite">
+        <div id="payment-checking" style="display:flex;align-items:center;gap:12px">
+          <span class="payment-spinner" aria-hidden="true"></span>
+          <div><strong id="payment-status-title">Checking payment</strong><div id="payment-status-message">Waiting for Safaricom to confirm your payment. Keep this page open.</div></div>
+        </div>
+      </div>
+      {% if latest_payment %}<div class="notice full" style="margin-top:16px"><strong>Latest payment attempt:</strong> {{ latest_payment.status|title }}{% if latest_payment.created_at %}<small> · {{ latest_payment.created_at }}</small>{% endif %}<br>{% if latest_payment.status == 'pending' %}A payment request is waiting for Safaricom's callback. If it does not complete, you can retry after the request times out.{% elif latest_payment.status == 'failed' %}The last attempt failed or timed out. Check the phone number and send a new prompt.{% elif latest_payment.status == 'paid' %}Payment confirmed.{% endif %}</div>{% endif %}
+      <p class="tiny-note">If automatic confirmation fails, <a href="{{ url_for('submit_payment_receipt') }}">submit your M-Pesa confirmation SMS for verification</a>. A pasted SMS is not treated as proof by itself; confirmed callback payments unlock automatically.</p>
+      <style>
+        .payment-spinner{width:24px;height:24px;border:3px solid #d5dce5;border-top-color:#167dbe;border-radius:50%;animation:paymentSpin .8s linear infinite;flex:0 0 24px}
+        @keyframes paymentSpin{to{transform:rotate(360deg)}}
+      </style>
+      <script>
+      (function(){
+        const form = document.getElementById('activation-form');
+        const statusBox = document.getElementById('activation-payment-status');
+        const title = document.getElementById('payment-status-title');
+        const message = document.getElementById('payment-status-message');
+        const spinner = document.querySelector('.payment-spinner');
+        if (!form || !statusBox) return;
+
+        const hasPending = {{ 'true' if latest_payment and latest_payment.status == 'pending' else 'false' }};
+
+        function startPolling() {
+          statusBox.style.display = 'block';
+          if (spinner) spinner.style.display = 'block';
+          title.textContent = 'Checking payment';
+          message.textContent = 'Waiting for Safaricom to confirm your payment. Keep this page open.';
+          let tries = 0;
+          const timer = setInterval(async function() {
+            tries++;
+            try {
+              const response = await fetch('{{ url_for("activation_payment_status") }}', {
+                credentials: 'same-origin',
+                headers: {'Accept': 'application/json'}
+              });
+              const data = await response.json();
+              if (data.status === 'paid') {
+                clearInterval(timer);
+                title.textContent = 'Payment complete';
+                message.textContent = 'Safaricom confirmed your payment. Opening your account…';
+                setTimeout(function(){ window.location.href = data.redirect_url; }, 900);
+              } else if (data.status === 'failed') {
+                clearInterval(timer);
+                title.textContent = 'Payment failed or not confirmed';
+                message.textContent = data.message || 'You can send the STK Push again.';
+                if (spinner) spinner.style.display = 'none';
+              } else if (data.status === 'pending') {
+                title.textContent = 'Checking payment';
+                message.textContent = 'Waiting for Safaricom’s confirmation. Please keep this page open.';
+              } else if (data.status === 'none') {
+                clearInterval(timer);
+                statusBox.style.display = 'none';
+              }
+              if (tries >= 65 && data.status === 'pending') {
+                title.textContent = 'Still waiting for confirmation';
+                message.textContent = 'Safaricom has not sent a final confirmation yet. We will keep checking automatically. If money was deducted, do not pay again.';
+              }
+            } catch (e) {
+              if (tries >= 65) {
+                clearInterval(timer);
+                title.textContent = 'Could not check payment status';
+                message.textContent = 'Refresh this page or submit your M-Pesa receipt for verification.';
+                if (spinner) spinner.style.display = 'none';
+              }
+            }
+          }, 3000);
+        }
+
+        if (hasPending) startPolling();
+        form.addEventListener('submit', function(event) {
+          if (event.submitter && event.submitter.value === 'send_stk') {
+            statusBox.style.display = 'block';
+            title.textContent = 'Sending payment request…';
+            message.textContent = 'Submitting your STK request. Please wait…';
+          }
+        });
+      })();
+      </script></div>
+  </div>
+</section>
+{% endblock %}

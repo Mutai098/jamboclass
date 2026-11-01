@@ -1,0 +1,9 @@
+JamboClass lesson-hours and withdrawal update
+
+- Tutors can change the payout phone number on My earnings & withdrawals. The new number is saved to their profile and attached to a submitted withdrawal request.
+- Admin dashboard has an "Edit lesson hours & earnings" link.
+- Admin can add or edit a lesson record with tutor, learner/client, lesson date, actual minutes, hourly rate and note.
+- Billable time rounds to the nearest whole hour: 30 or more remaining minutes round up. The recorded amount is billable hours multiplied by the hourly rate.
+- Lesson records appear in the tutor's earnings breakdown and are included in the lesson earnings total.
+- The original database is included unchanged in the ZIP. The new lesson_earning_records table is created automatically when the app starts; existing accounts are not deleted.
+- Payment remains manual/demo as in the base project. This update does not send payouts or collect money.
