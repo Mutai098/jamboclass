@@ -1,0 +1,19 @@
+﻿{
+  "name": "JamboClass",
+  "short_name": "JamboClass",
+  "description": "Connect with tutors and learners through JamboClass.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/jamboclass-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
