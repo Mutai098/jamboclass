@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "JamboClass",
   "short_name": "JamboClass",
   "description": "Connect with tutors and learners through JamboClass.",
@@ -10,7 +10,13 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/static/jamboclass-icon.png",
+      "src": "/static/jamboclass-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/jamboclass-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
