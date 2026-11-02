@@ -32,34 +32,6 @@
     visibility: hidden;
     pointer-events: none;
   }
-
-  .jambo-loader-dots {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  .jambo-loader-dots span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #f4b942;
-    animation: jamboLoaderDot 1.2s infinite ease-in-out;
-  }
-
-  .jambo-loader-dots span:nth-child(2) {
-    animation-delay: .15s;
-  }
-
-  .jambo-loader-dots span:nth-child(3) {
-    animation-delay: .30s;
-  }
-
-  @keyframes jamboLoaderDot {
-    0%, 60%, 100% {
-      transform: translateY(0);
-      opacity: .35;
-    }
     30% {
       transform: translateY(-6px);
       opacity: 1;
@@ -229,11 +201,11 @@
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 
 <div id="jambo-page-loader" aria-hidden="true">
-  <div class="jambo-loader-dots">
-    <span></span>
-    <span></span>
-    <span></span>
-  </div>
+  <img
+    class="jambo-loader-logo"
+    src="{{ url_for('static', filename='jamboclass-logo.svg') }}"
+    alt="JamboClass"
+  >
 </div>
 
 
@@ -270,9 +242,9 @@
         loader.id = "jambo-page-loader";
         loader.setAttribute("aria-hidden", "true");
         loader.innerHTML =
-          '<div class="jambo-loader-dots">' +
-          '<span></span><span></span><span></span>' +
-          '</div>';
+          '<img class="jambo-loader-logo" ' +
+          'src="/static/jamboclass-logo.svg" ' +
+          'alt="JamboClass">';
 
         document.body.appendChild(loader);
       }
