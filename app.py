@@ -1259,12 +1259,13 @@ def admin_user(user_id):
             if user["role"] == "client":
                 db().execute("DELETE FROM sessions WHERE client_id=?", (user_id,))
                 db().execute("DELETE FROM applications WHERE client_id=?", (user_id,))
-            db().execute("""UPDATE users SET full_name=?,email=?,phone=?,country='Kenya',bio=?,hourly_rate=?,
+            db().execute("""UPDATE users SET full_name=?,email=?,phone=?,country=?,bio=?,hourly_rate=?,
               timezone=?,learning_level=?,teaching_language=?,lesson_format=?,hours_per_day=?,days_per_week=?,
               preferred_schedule=?,start_date=?,special_requirements=?,profile_photo=?,admin_notes=?,
               profile_confirmed=?,profile_draft=?,is_active=? WHERE id=?""",
               (request.form.get("full_name",user["full_name"]).strip(),request.form.get("email",user["email"]).strip().lower(),
-               request.form.get("phone","").strip(),request.form.get("bio","").strip(),rate,
+               request.form.get("phone","").strip(),request.form.get("country",user["country"] or "").strip(),
+               request.form.get("bio","").strip(),rate,
                request.form.get("timezone",user["timezone"] or "Africa/Nairobi").strip(),
                request.form.get("learning_level",user["learning_level"] or "").strip(),
                request.form.get("teaching_language",user["teaching_language"] or "English").strip(),
@@ -1897,7 +1898,7 @@ def messages():
 def profile():
     user=current_user()
     if request.method=="POST":
-        db().execute("UPDATE users SET full_name=?,phone=?,country='Kenya',bio=? WHERE id=?",
+        db().execute("UPDATE users SET full_name=?,phone=?,bio=? WHERE id=?",
           (request.form.get("full_name","").strip(),request.form.get("phone","").strip(),
            request.form.get("bio","").strip(),user["id"]))
         db().commit(); flash("Profile saved.", "success"); return redirect(url_for("profile"))
