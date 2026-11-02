@@ -107,6 +107,8 @@ def activation_fee_details(country="Kenya", discount=0):
             "discount_kes": discount_amount, "discount_percent": 40 if discount else 0}
 
 
+app = Flask(__name__)
+
 @app.route("/.well-known/assetlinks.json")
 def assetlinks():
     return send_from_directory(
@@ -115,7 +117,7 @@ def assetlinks():
         mimetype="application/json"
     )
 
-app = Flask(__name__)
+
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-hosting")
 
 def db():
