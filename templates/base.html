@@ -215,6 +215,68 @@
 
 <script>
   (function () {
+    function showJamboPageLoader() {
+      var loader = document.getElementById("jambo-page-loader");
+
+      if (!loader) {
+        loader = document.createElement("div");
+        loader.id = "jambo-page-loader";
+        loader.setAttribute("aria-hidden", "true");
+        loader.innerHTML =
+          '<div class="jambo-loader-dots">' +
+          '<span></span><span></span><span></span>' +
+          '</div>';
+
+        document.body.appendChild(loader);
+      }
+
+      loader.classList.remove("is-hidden");
+    }
+
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest("a");
+
+      if (!link) {
+        return;
+      }
+
+      if (link.target === "_blank") {
+        return;
+      }
+
+      if (link.hasAttribute("download")) {
+        return;
+      }
+
+      var href = link.getAttribute("href");
+
+      if (!href || href === "#" || href.indexOf("#") === 0) {
+        return;
+      }
+
+      if (href.indexOf("mailto:") === 0 ||
+          href.indexOf("tel:") === 0 ||
+          href.indexOf("javascript:") === 0) {
+        return;
+      }
+
+      try {
+        var destination = new URL(href, window.location.href);
+
+        if (destination.origin !== window.location.origin) {
+          return;
+        }
+
+        if (destination.href === window.location.href) {
+          return;
+        }
+
+        showJamboPageLoader();
+      } catch (error) {
+        return;
+      }
+    });
+
     document.addEventListener("submit", function (event) {
       var form = event.target;
 
