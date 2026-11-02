@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from email.message import EmailMessage
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, session, flash, g, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, g, jsonify, send_from_directory
 import requests
 try:
     from dotenv import load_dotenv
@@ -105,6 +105,15 @@ def activation_fee_details(country="Kenya", discount=0):
     return {"code": "KES", "symbol": "KSh", "rate_from_kes": 1.0,
             "amount": amount, "base_amount_kes": base_amount, "standard_amount_kes": base_amount,
             "discount_kes": discount_amount, "discount_percent": 40 if discount else 0}
+
+
+@app.route("/.well-known/assetlinks.json")
+def assetlinks():
+    return send_from_directory(
+        os.path.join(app.root_path, "static", ".well-known"),
+        "assetlinks.json",
+        mimetype="application/json"
+    )
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-before-hosting")
