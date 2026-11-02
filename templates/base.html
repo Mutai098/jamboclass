@@ -65,6 +65,48 @@
       opacity: 1;
     }
   }
+
+/* JamboClass logo loading animation */
+#jambo-page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0b1220;
+    transition: opacity 0.2s ease;
+}
+
+.jambo-loader-logo {
+    width: 118px;
+    height: 118px;
+    object-fit: contain;
+    transform-origin: center;
+    animation: jamboLogoPump 1.15s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes jamboLogoPump {
+    0%, 100% {
+        transform: scale(0.90);
+        opacity: 0.82;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jambo-loader-logo {
+        animation: none;
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
 </style>
 
 
@@ -112,52 +154,6 @@
   }
 </style>
 
-
-/* JamboClass logo loading animation */
-#jambo-page-loader {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-direction: column !important;
-}
-
-#jambo-page-loader .jambo-loader-dots {
-    display: none !important;
-}
-
-#jambo-page-loader::before {
-    content: "";
-    display: block;
-    width: 118px;
-    height: 118px;
-    background-image: url("{{ url_for('static', filename='jamboclass-logo.svg') }}");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    transform-origin: center;
-    animation: jamboLogoPump 1.15s ease-in-out infinite;
-    will-change: transform, opacity;
-}
-
-@keyframes jamboLogoPump {
-    0%, 100% {
-        transform: scale(0.90);
-        opacity: 0.82;
-    }
-
-    50% {
-        transform: scale(1.08);
-        opacity: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #jambo-page-loader::before {
-        animation: none;
-        transform: scale(1);
-        opacity: 1;
-    }
-}
 
 </head>
 
