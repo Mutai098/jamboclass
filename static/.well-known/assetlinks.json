@@ -1,0 +1,12 @@
+﻿[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jamboclass.app",
+      "sha256_cert_fingerprints": [
+        "C5:5A:31:17:95:92:B2:76:A5:1B:7B:CA:FA:1F:FA:7B:85:06:82:DD:08:A8:72:70:16:89:44:6A:E2:86:83:35"
+      ]
+    }
+  }
+]
